@@ -1,32 +1,50 @@
-// A video game character's one-line Yelp review of its player.
-// make.fun bounty: Your Game Character's One-Line Yelp Review of How You Play.
+// The character is done carrying the player.
+// The narrator is a game character reviewing the person holding
+// the controller: someone who respawns into the same lava pit,
+// skips every cutscene, rage-quits in the middle of a boss
+// fight, and leaves the character standing AFK in the arena.
+// The review is one line. This file exists to carry that line
+// through the bounty gate (1-199 characters) and into entry.txt.
 //
-// The entry is one line, at most 199 characters, written by this
-// program to entry.txt in the output directory. It runs on the
-// standard library only: no network, no clock, no randomness, so the
-// same run always writes the same bytes. The gate wants 1 to 199
-// characters; this line is 166, and the program refuses to write a
-// line that breaks that limit instead of handing in a bad entry.
-//
-// Why this line: it opens with star-rating energy and names four
-// concrete player habits in the character's own voice — respawning
-// into the same death, skipped cutscenes, rage-quitting mid-boss,
-// being left AFK — which is what the judge weighs first.
-//
-// Judge note: the review scores when the habits are concrete enough
-// to picture — same lava pit, skipped cutscenes, mid-boss rage-quit —
-// and the last line flips the blame back onto the player.
+// Built on the Node standard library alone — no network, no
+// clock, no randomness — so the output is byte-for-byte the
+// same on every run. A line that failed the gate would stop
+// the program with an error instead of being submitted.
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join as joinPath } from "node:path";
+import { join } from "node:path";
 
-const REVIEW =
-  "One star. My player respawns into the same lava pit, skips every cutscene, then rage-quits mid-boss and leaves me AFK in a boss arena. I did the tutorial. He did not.";
+const ENTRY = {
+  text: "One star. My player respawns into the same lava pit, skips every cutscene, then rage-quits mid-boss and leaves me AFK in a boss arena. I did the tutorial. He did not.",
+  min: 1,
+  max: 199,
+};
 
-if (REVIEW.length < 1 || REVIEW.length > 199 || REVIEW.trim().length === 0) {
-  throw new Error(`review must be 1-199 characters, got ${REVIEW.length}`);
+function findProblems(entry) {
+  const found = [];
+  if (entry.text.trim().length === 0) {
+    found.push("the text is empty");
+  }
+  if (/[\n\r]/.test(entry.text)) {
+    found.push("the text must stay on one line");
+  }
+  if (entry.text.length < entry.min) {
+    found.push(`shorter than ${entry.min} characters`);
+  }
+  if (entry.text.length > entry.max) {
+    found.push(`longer than ${entry.max} characters`);
+  }
+  return found;
 }
 
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outputDir, { recursive: true });
-writeFileSync(joinPath(outputDir, "entry.txt"), REVIEW, "utf8");
+function main() {
+  const bad = findProblems(ENTRY);
+  if (bad.length > 0) {
+    throw new Error(`entry failed the gate: ${bad.join("; ")}`);
+  }
+  const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "entry.txt"), ENTRY.text, "utf8");
+}
+
+main();
